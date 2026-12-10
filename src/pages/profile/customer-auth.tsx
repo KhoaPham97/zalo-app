@@ -24,7 +24,7 @@ export default function CustomerAuth() {
   useEffect(() => {
     try {
       const savedCustomer = window.localStorage.getItem(CUSTOMER_INFO_KEY);
-      const savedToken = nativeStorage.getItem(CUSTOMER_TOKEN_KEY);
+      const savedToken = window.localStorage.getItem(CUSTOMER_TOKEN_KEY);
       if (savedCustomer && savedToken) {
         setCustomer(JSON.parse(savedCustomer));
       }
@@ -56,7 +56,7 @@ export default function CustomerAuth() {
       }
 
       window.localStorage.setItem(CUSTOMER_TOKEN_KEY, result.token);
-      nativeStorage.setItem(CUSTOMER_INFO_KEY, JSON.stringify(result.customer));
+      window.localStorage.setItem(CUSTOMER_INFO_KEY, JSON.stringify(result.customer));
       setCustomer(result.customer);
       setPassword("");
       setMessage("Đăng nhập thành công.");
@@ -76,7 +76,7 @@ export default function CustomerAuth() {
   };
 
   const handleRelink = async () => {
-    const token = nativeStorage.getItem(CUSTOMER_TOKEN_KEY);
+    const token = window.localStorage.getItem(CUSTOMER_TOKEN_KEY);
     if (!token) {
       setCustomer(null);
       setMessage("Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.");
@@ -98,7 +98,7 @@ export default function CustomerAuth() {
 
   const handleLogout = () => {
     window.localStorage.removeItem(CUSTOMER_TOKEN_KEY);
-    nativeStorage.removeItem(CUSTOMER_INFO_KEY);
+    window.localStorage.removeItem(CUSTOMER_INFO_KEY);
     setCustomer(null);
     setLinkState("idle");
     setMessage("Đã đăng xuất tài khoản Nhật Khang Bike.");
