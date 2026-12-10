@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { API_ENDPOINTS } from "@/api";
 import { linkZaloIdentityToCustomer } from "@/utils/zaloIdentity";
-import { nativeStorage } from "zmp-sdk/apis";
 
 const CUSTOMER_TOKEN_KEY = "nkbike_customer_token";
 const CUSTOMER_INFO_KEY = "nkbike_customer_info";
@@ -24,7 +23,7 @@ export default function CustomerAuth() {
 
   useEffect(() => {
     try {
-      const savedCustomer = nativeStorage.getItem(CUSTOMER_INFO_KEY);
+      const savedCustomer = window.localStorage.getItem(CUSTOMER_INFO_KEY);
       const savedToken = nativeStorage.getItem(CUSTOMER_TOKEN_KEY);
       if (savedCustomer && savedToken) {
         setCustomer(JSON.parse(savedCustomer));
@@ -56,7 +55,7 @@ export default function CustomerAuth() {
         throw new Error(result?.message || "Đăng nhập không thành công.");
       }
 
-      nativeStorage.setItem(CUSTOMER_TOKEN_KEY, result.token);
+      window.localStorage.setItem(CUSTOMER_TOKEN_KEY, result.token);
       nativeStorage.setItem(CUSTOMER_INFO_KEY, JSON.stringify(result.customer));
       setCustomer(result.customer);
       setPassword("");
@@ -98,7 +97,7 @@ export default function CustomerAuth() {
   };
 
   const handleLogout = () => {
-    nativeStorage.removeItem(CUSTOMER_TOKEN_KEY);
+    window.localStorage.removeItem(CUSTOMER_TOKEN_KEY);
     nativeStorage.removeItem(CUSTOMER_INFO_KEY);
     setCustomer(null);
     setLinkState("idle");
