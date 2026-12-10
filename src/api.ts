@@ -49,6 +49,7 @@ export const API_ENDPOINTS = {
 
   // CUSTOMERS
   CUSTOMERS: `${BASE_URL}/customers`,
+  ZALO_IDENTITY_LINK: `${BASE_URL}/zalo-mini-app/identity/link`,
 
   // ORDERS
   ORDERS: `${BASE_URL}/order`,
