@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { API_ENDPOINTS } from "@/api";
 import { linkZaloIdentityToCustomer } from "@/utils/zaloIdentity";
-import { nativeStorage } from "zmp-sdk";
+import { nativeStorage } from "zmp-sdk/apis";
 
 const CUSTOMER_TOKEN_KEY = "nkbike_customer_token";
 const CUSTOMER_INFO_KEY = "nkbike_customer_info";
