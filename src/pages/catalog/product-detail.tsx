@@ -63,6 +63,7 @@ export default function ProductDetailPage() {
       ? product.category
       : product.category?.name || "";
   const inStock = totalQty > 0;
+  const selectedAvailableQty = Number(selectedVariant?.availableQty ?? selectedVariant?.qty ?? totalQty);
 
   return (
     <div className="w-full h-full flex flex-col bg-[#F5F7FB]">
@@ -154,7 +155,7 @@ export default function ProductDetailPage() {
             <div className="space-y-2">
               {variants.map((variant, index) => {
                 const selected = selectedVariantIndex === index;
-                const qty = Number(variant.qty) || 0;
+                const qty = Number(variant.availableQty ?? variant.qty) || 0;
                 return (
                   <button
                     key={variant._id || variant.variantCode || variant.sku || index}
@@ -251,12 +252,15 @@ export default function ProductDetailPage() {
       <div className="flex-none grid grid-cols-2 gap-2 px-3 py-3 bg-white safe-area-bottom">
         <Button
           variant="tertiary"
+          disabled={selectedAvailableQty <= 0}
           onClick={() => addToCart(1, { toast: true })}
         >
           Thêm vào giỏ
         </Button>
         <Button
+          disabled={selectedAvailableQty <= 0}
           onClick={() => {
+            if (selectedAvailableQty <= 0) return;
             addToCart(1);
             navigate("/cart", { viewTransition: true });
           }}
