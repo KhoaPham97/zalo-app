@@ -15,7 +15,7 @@ export default function ProductItem(props: ProductItemProps) {
   const navigate = useNavigate();
   const { addToCart, cartQuantity } = useAddToCart(props.product);
   const hasVariants = Array.isArray(props.product.variants) && props.product.variants.length > 0;
-  const stockQty = Number(props.product.qty ?? props.product.variants?.reduce((sum, variant) => sum + (Number(variant.qty) || 0), 0) ?? 0);
+  const stockQty = Number(props.product.availableQty ?? props.product.qty ?? props.product.variants?.reduce((sum, variant) => sum + (Number(variant.availableQty ?? variant.qty) || 0), 0) ?? 0);
 
   return (
     <div className="flex flex-col cursor-pointer group bg-section rounded-2xl border border-black/5 overflow-hidden">
@@ -44,12 +44,12 @@ export default function ProductItem(props: ProductItemProps) {
       </TransitionLink>
       <div className="p-2 pt-1 mt-auto">
         {hasVariants ? (
-          <Button variant="secondary" size="small" fullWidth onClick={() => navigate(`/product/${props.product._id}`)}>
-            Chọn phân loại
+          <Button variant="secondary" size="small" fullWidth disabled={stockQty <= 0} onClick={() => navigate(`/product/${props.product._id}`)}>
+            {stockQty > 0 ? "Chọn phân loại" : "Tạm hết hàng"}
           </Button>
         ) : cartQuantity === 0 ? (
-          <Button variant="secondary" size="small" fullWidth onClick={() => addToCart(1, { toast: true })}>
-            Thêm vào giỏ
+          <Button variant="secondary" size="small" fullWidth disabled={stockQty <= 0} onClick={() => addToCart(1, { toast: true })}>
+            {stockQty > 0 ? "Thêm vào giỏ" : "Tạm hết hàng"}
           </Button>
         ) : (
           <QuantityInput value={cartQuantity} onChange={addToCart} />

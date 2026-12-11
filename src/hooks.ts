@@ -32,18 +32,35 @@ export function useAddToCart(product: Product, variant?: ProductVariant) {
     () => cart.find((item) => String(item.product?._id) === String(product?._id) && variantKey(item.variant) === key),
     [cart, product?._id, key]
   );
+  const availableValue = variant?.availableQty ?? product?.availableQty ?? variant?.qty ?? product?.qty ?? 0;
+  const maxAvailableQty = Math.max(0, Number(availableValue) || 0);
   const addToCart = (quantity: number | ((oldQuantity: number) => number), options?: { toast: boolean }) => {
+    const oldQuantity = currentCartItem?.quantity ?? 0;
+    const requestedQuantity = typeof quantity === "function" ? quantity(oldQuantity) : quantity;
+
+    if (requestedQuantity <= 0) {
+      setCart((current) => current.filter((item) =>
+        !(String(item.product?._id) === String(product?._id) && variantKey(item.variant) === key)
+      ));
+      return;
+    }
+
+    if (maxAvailableQty <= 0) {
+      toast.error("Sản phẩm hiện không còn số lượng khả dụng.");
+      return;
+    }
+
+    const safeQuantity = Math.min(requestedQuantity, maxAvailableQty);
+    if (safeQuantity < requestedQuantity) toast.error(`Chỉ còn ${maxAvailableQty} sản phẩm khả dụng.`);
+
     setCart((current) => {
       const index = current.findIndex((item) => String(item.product?._id) === String(product?._id) && variantKey(item.variant) === key);
-      const oldQuantity = index >= 0 ? current[index].quantity : 0;
-      const nextQuantity = typeof quantity === "function" ? quantity(oldQuantity) : quantity;
-      if (nextQuantity <= 0) return current.filter((_, itemIndex) => itemIndex !== index);
-      if (index >= 0) return current.map((item, itemIndex) => itemIndex === index ? { ...item, quantity: nextQuantity } : item);
-      return [...current, { product, quantity: nextQuantity, ...(variant ? { variant } : {}) }];
+      if (index >= 0) return current.map((item, itemIndex) => itemIndex === index ? { ...item, quantity: safeQuantity } : item);
+      return [...current, { product, quantity: safeQuantity, ...(variant ? { variant } : {}) }];
     });
     if (options?.toast) toast.success("Đã thêm vào giỏ hàng");
   };
-  return { addToCart, cartQuantity: currentCartItem?.quantity ?? 0 };
+  return { addToCart, cartQuantity: currentCartItem?.quantity ?? 0, maxAvailableQty };
 }
 
 export function useCustomerSupport() {
@@ -108,6 +125,15 @@ export function useCheckout() {
       const deliveryNote = deliveryMode === "pickup"
         ? `Nhận tại cửa hàng: ${station?.name || ""} - ${customerAddress}`
         : `Giao tận nơi: ${customerAddress}`;
+
+      const unavailableItem = cart.find((item) => {
+        const available = Number(item.variant?.availableQty ?? item.product.availableQty ?? item.variant?.qty ?? item.product.qty ?? 0);
+        return !Number.isFinite(available) || available <= 0 || item.quantity > available;
+      });
+      if (unavailableItem) {
+        toast.error(`${unavailableItem.product.title || unavailableItem.product.name || "Sản phẩm"} không đủ tồn khả dụng. Vui lòng cập nhật giỏ hàng.`);
+        return;
+      }
 
       const payload = {
         customerName,
