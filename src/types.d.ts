@@ -11,7 +11,7 @@ export interface CartItem { product: Product; quantity: number; variant?: Produc
 export type Cart = CartItem[];
 export type Location = { lat: number; lng: number };
 export interface ShippingAddress { alias: string; address: string; name: string; phone: string; }
-export interface Station { id: number; name: string; image: string; address: string; location: Location; }
+export interface Station { id: number; name: string; image: string; address: string; location?: Location; }
 export type Delivery = ({ type: "shipping" } & ShippingAddress) | ({ type: "pickup" } & Station);
 export type OrderStatus = "pending" | "confirmed" | "shipping" | "completed" | "cancelled";
 export interface Order { id: string; code?: string; status: OrderStatus; createdAt: Date; items: CartItem[]; delivery: Delivery; total?: number; note: string; }
