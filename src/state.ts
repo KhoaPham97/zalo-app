@@ -202,10 +202,12 @@ export const ordersState = atomFamily((status: OrderStatus) =>
   atom(async (get) => {
     get(orderRefreshState);
     let userInfo: any = {};
+    let customerInfo: any = {};
     let savedAddress: any = {};
     try { userInfo = JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEYS.USER_INFO) || "{}"); } catch {}
+    try { customerInfo = JSON.parse(localStorage.getItem("nkbike_customer_info") || "{}"); } catch {}
     try { savedAddress = JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEYS.SHIPPING_ADDRESS) || "{}"); } catch {}
-    const phone = String(savedAddress.phone || (typeof userInfo.phone === "string" ? userInfo.phone : "")).trim();
+    const phone = String(savedAddress.phone || customerInfo.phone || (typeof userInfo.phone === "string" ? userInfo.phone : "")).trim();
     if (!phone) return [];
 
     const data = await getRequest({
