@@ -12,18 +12,15 @@ import {
   Station,
   UserInfo,
 } from "@/types";
-import { requestWithFallback } from "@/utils/request";
 import {
-  getLocation,
   getPhoneNumber,
   getSetting,
   getUserInfo,
   getAccessToken,
 } from "zmp-sdk";
 import toast from "react-hot-toast";
-import { calculateDistance } from "./utils/location";
-import { formatDistant } from "./utils/format";
 import CONFIG from "./config";
+import { getConfig } from "@/utils/template";
 import { getRequest } from "./api/ApiMethod";
 import { API_ENDPOINTS } from "./api.ts";
 import { jwtDecode } from "jwt-decode";
@@ -83,9 +80,7 @@ export const phoneState = atom(async () => {
   return phone;
 });
 
-export const bannersState = atom(() =>
-  requestWithFallback<string[]>("/banners", [])
-);
+export const bannersState = atom<string[]>([]);
 
 export const tabsState = atom(["Tất cả", "Nam", "Nữ", "Trẻ em"]);
 
@@ -101,9 +96,36 @@ export const categoriesStateUpwrapped = unwrap(
   (prev) => prev ?? []
 );
 
-export const productsState = atom(async (get) => {
-  let data = await getRequest({ url: API_ENDPOINTS.PRODUCTS });
-  return data?.products ?? [];
+export const productsState = atom(async () => {
+  const firstPage = await getRequest({
+    url: API_ENDPOINTS.PRODUCTS,
+    params: { page: 1, limit: 100 },
+  });
+
+  if (!Array.isArray(firstPage?.products)) return [];
+
+  const allProducts = [...firstPage.products];
+  let page = 1;
+  let hasMore = Boolean(firstPage?.pagination?.hasMore);
+
+  // Load every public product page; the API limits each page to 100 items.
+  while (hasMore && page < 50) {
+    page += 1;
+    const nextPage = await getRequest({
+      url: API_ENDPOINTS.PRODUCTS,
+      params: { page, limit: 100 },
+    });
+    if (!Array.isArray(nextPage?.products) || nextPage.products.length === 0) break;
+    allProducts.push(...nextPage.products);
+    hasMore = Boolean(nextPage?.pagination?.hasMore);
+  }
+
+  const uniqueProducts = new Map<string, Product>();
+  for (const product of allProducts) {
+    if (!product || product.isVisible === false || !product._id) continue;
+    uniqueProducts.set(String(product._id), product);
+  }
+  return Array.from(uniqueProducts.values());
 });
 
 export const flashSaleProductsState = atom((get) => get(productsState));
@@ -153,33 +175,15 @@ export const productsByCategoryState = atomFamily((id: String) =>
   })
 );
 
-export const stationsState = atom(async () => {
-  let location: Location | undefined;
-  try {
-    const { token }: any = await getLocation({});
-    // Phía tích hợp làm theo hướng dẫn tại https://mini.zalo.me/documents/api/getLocation/ để chuyển đổi token thành thông tin vị trí người dùng ở server.
-    location = await jwtDecode(token);
-  } catch (error) {
-    console.warn(error);
-  }
-
-  const stations = await requestWithFallback<Station[]>("/stations", []);
-  const stationsWithDistance = stations.map((station) => ({
-    ...station,
-    distance: location
-      ? formatDistant(
-          calculateDistance(
-            location.lat,
-            location.lng,
-            station.location.lat,
-            station.location.lng
-          )
-        )
-      : undefined,
-  }));
-
-  return stationsWithDistance;
-});
+export const stationsState = atom<Promise<Station[]>>(async () => [
+  {
+    id: 1,
+    name: getConfig((config) => config.template.shopName),
+    image: getConfig((config) => config.template.logoUrl),
+    address: getConfig((config) => config.template.shopAddress),
+    location: { lat: 0, lng: 0 },
+  },
+]);
 
 export const selectedStationIndexState = atom(0);
 
@@ -197,10 +201,12 @@ export const ordersState = atomFamily((status: OrderStatus) =>
   atom(async (get) => {
     get(orderRefreshState);
     let userInfo: any = {};
+    let customerInfo: any = {};
     let savedAddress: any = {};
     try { userInfo = JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEYS.USER_INFO) || "{}"); } catch {}
+    try { customerInfo = JSON.parse(localStorage.getItem("nkbike_customer_info") || "{}"); } catch {}
     try { savedAddress = JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEYS.SHIPPING_ADDRESS) || "{}"); } catch {}
-    const phone = String(savedAddress.phone || (typeof userInfo.phone === "string" ? userInfo.phone : "")).trim();
+    const phone = String(savedAddress.phone || customerInfo.phone || (typeof userInfo.phone === "string" ? userInfo.phone : "")).trim();
     if (!phone) return [];
 
     const data = await getRequest({
