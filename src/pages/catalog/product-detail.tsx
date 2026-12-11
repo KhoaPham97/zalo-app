@@ -55,8 +55,8 @@ export default function ProductDetailPage() {
   }
 
   const currentImage = activeImage || images[0] || product.thumbnail;
-  const totalQty = Number(product.qty ?? variants.reduce(
-    (sum, variant) => sum + (Number(variant.qty) || 0), 0
+  const totalQty = Number(product.availableQty ?? product.qty ?? variants.reduce(
+    (sum, variant) => sum + (Number(variant.availableQty ?? variant.qty) || 0), 0
   ));
   const categoryName =
     typeof product.category === "string"
