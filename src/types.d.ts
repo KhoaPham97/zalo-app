@@ -1,9 +1,9 @@
 export interface UserInfo { name: string; avatar: string; phone: string; email: string; address: string; }
-export interface ProductVariant { _id?: string; name: string; variantCode?: string; sku?: string; price?: number | string; qty?: number; weight?: number; thumbnail?: string; image?: string; packageQuantity?: number; }
+export interface ProductVariant { _id?: string; name: string; variantCode?: string; sku?: string; price?: number | string; qty?: number; availableQty?: number; weight?: number; thumbnail?: string; image?: string; packageQuantity?: number; }
 export interface Product {
   _id: string | number; id?: string | number; title: string; name?: string; price: number | string; originalPrice?: number | string;
   thumbnail: string; image?: string; images?: string[]; category?: string | { name?: string }; categoryId?: string;
-  detail?: string; description?: string; brand?: string; type?: string; qty?: number; stock?: string; rating?: number;
+  detail?: string; description?: string; brand?: string; type?: string; qty?: number; availableQty?: number; stock?: string; rating?: number;
   soldQty?: number; variants?: ProductVariant[]; compatibleVehicles?: string[]; created_at?: string | Date; updated_at?: string | Date; isVisible?: boolean;
 }
 export interface Category { _id: string | number; id: string | number; name: string; image: string; type?: string; }
