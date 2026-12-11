@@ -181,7 +181,6 @@ export const stationsState = atom<Promise<Station[]>>(async () => [
     name: getConfig((config) => config.template.shopName),
     image: getConfig((config) => config.template.logoUrl),
     address: getConfig((config) => config.template.shopAddress),
-    location: { lat: 0, lng: 0 },
   },
 ]);
 
