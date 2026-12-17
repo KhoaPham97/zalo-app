@@ -1,6 +1,5 @@
 // API configuration shared with nk-admin.
-// Production defaults to the existing Render backend until Cloudflare Free is ready.
-const RENDER_API_URL = "https://nkbike.onrender.com/api";
+const RENDER_API_URL = "https://nkbike-be.onrender.com/api";
 
 const configuredApiUrl =
   import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL;
@@ -9,7 +8,7 @@ const normalizeApiUrl = (url: string) => String(url).trim().replace(/\/+$/, "");
 const isLocalApiUrl = (url: string) =>
   /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(\/|$)/i.test(url);
 
-// Ignore localhost values from old .env files; users' devices must call Render.
+// Ignore stale localhost values from old .env files; deployed devices use Render.
 const BASE_URL = normalizeApiUrl(
   configuredApiUrl && !isLocalApiUrl(configuredApiUrl)
     ? configuredApiUrl
